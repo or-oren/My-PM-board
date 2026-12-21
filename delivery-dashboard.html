@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Delivery Dashboard — General Overview</title>
+  <style>
+    :root {
+      --page: #15172d;
+      --panel: #1f223d;
+      --panel-soft: #282c4c;
+      --card: #191c33;
+      --text: #f4f6ff;
+      --muted: #a6aec9;
+      --line: #323759;
+      --purple: #7c5cff;
+      --mint: #19d27b;
+      --amber: #ffb640;
+      --coral: #ff6b73;
+      --sky: #38bdf8;
+      --pink: #f472b6;
+      --shadow: 0 14px 32px rgba(5, 7, 18, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--page);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    .page {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .title-block h1 {
+      margin: 0 0 6px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-link, .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .pill-link:hover, .toggle-btn:hover {
+      background: var(--panel-soft);
+      border-color: #4a5180;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .toggle-group .toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+
+    .toggle-group .toggle-btn.active {
+      background: var(--purple);
+      color: #ffffff;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(25, 210, 123, 0.14);
+      color: var(--mint);
+      border: 1px solid rgba(25, 210, 123, 0.28);
+    }
+
+    .badge.amber {
+      background: rgba(255, 182, 64, 0.14);
+      color: var(--amber);
+      border-color: rgba(255, 182, 64, 0.28);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 1020px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .kpi-accent-bar {
+      height: 3px;
+      width: 36px;
+      border-radius: 99px;
+      margin-bottom: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 980px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .grid-2 .panel {
+      margin-bottom: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .panel-desc {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg.chart {
+      width: 100%;
+      height: 250px;
+      display: block;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: #101326;
+      border: 1px solid #49507d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 100ms ease;
+      max-width: 280px;
+    }
+
+    .share-bars {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .share-row-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 22px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+
+    .stacked-seg {
+      height: 100%;
+      transition: opacity 120ms ease;
+    }
+
+    .stacked-seg:hover {
+      opacity: 0.85;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(50, 55, 89, 0.55);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mini-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .mini-bar {
+      width: 68px;
+      height: 7px;
+      border-radius: 99px;
+      background: var(--card);
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    .callout {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(124, 92, 255, 0.1);
+      border: 1px solid rgba(124, 92, 255, 0.28);
+      font-size: 12.5px;
+      color: #d6d9f0;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="title-block">
+        <h1>Product Delivery Dashboard</h1>
+        <p class="subtitle">Subject 1 — General Overview: Daily Requests, Impressions, Device &amp; Product Mix, and Revenue</p>
+      </div>
+      <div class="nav-row">
+        <span class="badge">Complete Data: Dec 7–19, 2026</span>
+        <span class="badge amber">Dec 20: Partial Day</span>
+        <a class="pill-link" href="./index.html">&larr; Back to PM Board</a>
+      </div>
+    </header>
+
+    <section class="controls-bar" aria-label="Dashboard controls">
+      <div class="control-item">
+        <span>Delivery Scope:</span>
+        <div class="toggle-group" id="scopeToggle">
+          <button class="toggle-btn active" data-scope="total">Total (Direct + Programmatic)</button>
+          <button class="toggle-btn" data-scope="direct">Direct</button>
+          <button class="toggle-btn" data-scope="programmatic">Programmatic</button>
+        </div>
+      </div>
+      <div class="control-item">
+        <label class="checkbox-label">
+          <input type="checkbox" id="includePartial">
+          Include partial day (Dec 20) in charts
+        </label>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Daily Revenue (USD)</h2>
+            <p class="panel-desc" id="revDesc">Total delivery revenue split by Direct vs. Programmatic (PMP/PG + Open Market)</p>
+          </div>
+          <div class="legend" id="revLegend"></div>
+        </div>
+        <div class="chart-wrap">
+          <svg class="chart" id="revChart" viewBox="0 0 640 250" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Daily Delivery Volume</h2>
+            <p class="panel-desc">Switch between Impressions (by selected scope) and Requests Processed</p>
+          </div>
+          <div class="toggle-group" id="volToggle">
+            <button class="toggle-btn active" data-vol="impressions">Impressions</button>
+            <button class="toggle-btn" data-vol="requests">Requests</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg class="chart" id="volChart" viewBox="0 0 640 250" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top: 22px;">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Device &amp; Environment Breakdown (14-Day Window)</h2>
+          <p class="panel-desc">How ad requests, delivered IO impressions, and billable revenue split across Web, CTV, In-App, and Tablet</p>
+        </div>
+        <div class="legend" id="envLegend"></div>
+      </div>
+
+      <div class="share-bars" id="envShareBars"></div>
+
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Environment / Device</th>
+              <th class="num">Requests</th>
+              <th class="num">Impressions</th>
+              <th class="num">Billable Revenue (USD)</th>
+              <th class="num">Revenue Share</th>
+              <th class="num">Blended eCPM</th>
+            </tr>
+          </thead>
+          <tbody id="envTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Product &amp; Channel Breakdown (14-Day Window)</h2>
+          <p class="panel-desc">Delivered IO impressions and billable revenue by high-level channel and detailed product type</p>
+        </div>
+        <div class="toggle-group" id="productToggle">
+          <button class="toggle-btn active" data-view="both">Both Views</button>
+          <button class="toggle-btn" data-view="channels">High-Level Channels</button>
+          <button class="toggle-btn" data-view="products">Detailed Product Types</button>
+        </div>
+      </div>
+
+      <div class="grid-2" id="productGrid">
+        <div id="channelView">
+          <h3 style="margin: 0 0 10px; font-size: 14.5px; color: var(--muted);">High-Level Channels</h3>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Channel</th>
+                  <th class="num">Impressions</th>
+                  <th class="num">Billable Revenue (USD)</th>
+                  <th class="num">Rev Share</th>
+                  <th class="num">eCPM</th>
+                </tr>
+              </thead>
+              <tbody id="channelTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="detailProductView">
+          <h3 style="margin: 0 0 10px; font-size: 14.5px; color: var(--muted);">Detailed Product Types</h3>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product Type</th>
+                  <th>Channel</th>
+                  <th class="num">Impressions</th>
+                  <th class="num">Billable Revenue (USD)</th>
+                  <th class="num">eCPM</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Note on Requests by Product:</strong> ~97% of raw ad requests (166.4B of 171.7B over 14 days) are unfilled and not matched to a specific campaign or product. Product breakdowns therefore reflect 100% of delivered impressions and revenue, while raw request volume is broken down by Device &amp; Environment above.
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Source: ClickHouse Production Replica (<code>ut-prod-aws-us-east-1-ro</code>) &mdash; <code>agg_io_line_item_delivery_daily</code>, <code>fact_open_market_delivery_daily</code>, &amp; <code>agg_publisher_performance_daily</code></span>
+      <span>Snapshot pulled Dec 21, 2026 &bull; All currency values in USD</span>
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    // Direct = agg_io_line_item_delivery_daily (io_line_item_is_programmatic = false)
+    // Programmatic = Programmatic IO (io_line_item_is_programmatic = true) + Open Market (fact_open_market_delivery_daily)
+    // Total = Direct + Programmatic
+    const DAILY_DATA = [
+      { date: "2026-12-07", partial: false, requests: 12396312324, reqThrottled: 8103396875, directImp: 23800118, directRev: 312380.84, progIoImp: 19375038, progIoRev: 187045.82, omImp: 19377368, omRev: 42967.09 },
+      { date: "2026-12-08", partial: false, requests: 11809833156, reqThrottled: 7736290155, directImp: 23672423, directRev: 310190.68, progIoImp: 16797195, progIoRev: 164689.24, omImp: 20780382, omRev: 41645.87 },
+      { date: "2026-12-09", partial: false, requests: 12042513680, reqThrottled: 7924181428, directImp: 24496536, directRev: 318147.93, progIoImp: 17063915, progIoRev: 163392.88, omImp: 19008759, omRev: 37381.94 },
+      { date: "2026-12-10", partial: false, requests: 12147494982, reqThrottled: 7998930607, directImp: 25200590, directRev: 334773.95, progIoImp: 16875405, progIoRev: 163903.69, omImp: 22122977, omRev: 47384.78 },
+      { date: "2026-12-11", partial: false, requests: 12011494001, reqThrottled: 7940360815, directImp: 26844096, directRev: 370314.99, progIoImp: 15360083, progIoRev: 144689.76, omImp: 19663199, omRev: 41252.26 },
+      { date: "2026-12-12", partial: false, requests: 12129416134, reqThrottled: 7820555842, directImp: 27582912, directRev: 398141.97, progIoImp: 13574089, progIoRev: 125099.58, omImp: 15586831, omRev: 35581.29 },
+      { date: "2026-12-13", partial: false, requests: 12294666366, reqThrottled: 7865384837, directImp: 27514447, directRev: 394816.11, progIoImp: 13184737, progIoRev: 123527.98, omImp: 15477539, omRev: 36270.80 },
+      { date: "2026-12-14", partial: false, requests: 12664991920, reqThrottled: 8265921052, directImp: 24847830, directRev: 342815.98, progIoImp: 16919289, progIoRev: 191582.67, omImp: 17189034, omRev: 37746.89 },
+      { date: "2026-12-15", partial: false, requests: 12738152138, reqThrottled: 8534492374, directImp: 26001217, directRev: 365133.22, progIoImp: 20422166, progIoRev: 225499.48, omImp: 20132880, omRev: 44889.82 },
+      { date: "2026-12-16", partial: false, requests: 13133841739, reqThrottled: 9106860715, directImp: 22302545, directRev: 300462.03, progIoImp: 15617303, progIoRev: 104103.75, omImp: 20654005, omRev: 51767.58 },
+      { date: "2026-12-17", partial: false, requests: 14938426220, reqThrottled: 10633604835, directImp: 22025918, directRev: 293532.64, progIoImp: 16367598, progIoRev: 115480.40, omImp: 20288964, omRev: 44956.76 },
+      { date: "2026-12-18", partial: false, requests: 14819944664, reqThrottled: 10566062870, directImp: 21475901, directRev: 279317.05, progIoImp: 16147328, progIoRev: 121174.80, omImp: 20407506, omRev: 45996.95 },
+      { date: "2026-12-19", partial: false, requests: 14010448326, reqThrottled: 10371559197, directImp: 21586051, directRev: 283937.09, progIoImp: 15958012, progIoRev: 117049.73, omImp: 17321082, omRev: 37674.34 },
+      { date: "2026-12-20", partial: true,  requests: 4736399801,  reqThrottled: 3576116663,  directImp: 3701590,  directRev: 49655.76,  progIoImp: 2560300,  progIoRev: 19091.89,  omImp: 0,        omRev: 0 }
+    ].map(d => ({
+      ...d,
+      progImp: d.progIoImp + d.omImp,
+      progRev: +(d.progIoRev + d.omRev).toFixed(2),
+      totalImp: d.directImp + d.progIoImp + d.omImp,
+      totalRev: +(d.directRev + d.progIoRev + d.omRev).toFixed(2)
+    }));
+
+    const ENV_DATA = [
+      { name: "Mobile Web (Phone)",    color: "#7c5cff", requests: 62993464386, impressions: 256098613, billable: 2218012.86 },
+      { name: "CTV (In-App + Web)",    color: "#19d27b", requests: 33294235698, impressions: 89597301,  billable: 2155849.26 },
+      { name: "Desktop Web (PC)",      color: "#38bdf8", requests: 46094190243, impressions: 122156926, billable: 913495.68  },
+      { name: "Mobile In-App (Phone)", color: "#ffb640", requests: 22181451181, impressions: 43105060,  billable: 701454.29  },
+      { name: "Tablet & Other",        color: "#f472b6", requests: 7310593943,  impressions: 19584062,  billable: 236793.91  }
+    ];
+
+    const CHANNEL_DATA = [
+      { name: "Display", color: "#7c5cff", impressions: 367015086, billable: 3295765.35 },
+      { name: "CTV",     color: "#19d27b", impressions: 90004781,  billable: 2167148.18 },
+      { name: "Video",   color: "#38bdf8", impressions: 70868184,  billable: 712715.98  },
+      { name: "Audio",   color: "#ffb640", impressions: 2653911,   billable: 49976.49   }
+    ];
+
+    const PRODUCT_DETAIL_DATA = [
+      { name: "CTV",                  channel: "CTV",     impressions: 90004781,  billable: 2167148.18 },
+      { name: "Display (General)",    channel: "Display", impressions: 169915038, billable: 1375827.61 },
+      { name: "Mobile Display",       channel: "Display", impressions: 90591569,  billable: 1071712.32 },
+      { name: "High Impact Display",  channel: "Display", impressions: 26281327,  billable: 593727.64  },
+      { name: "Instream Video",       channel: "Video",   impressions: 52893228,  billable: 601432.30  },
+      { name: "Standard Display",     channel: "Display", impressions: 80227152,  billable: 254497.78  },
+      { name: "Outstream Video",      channel: "Video",   impressions: 17757794,  billable: 107863.38  },
+      { name: "Audio (Instream)",     channel: "Audio",   impressions: 2653911,   billable: 49976.49   },
+      { name: "High Impact (Video)",  channel: "Video",   impressions: 217162,    billable: 3420.30    }
+    ];
+
+    let state = { scope: "total", volMode: "impressions", productView: "both", includePartial: false };
+
+    const fmtNum = (n) => {
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+      return String(Math.round(n));
+    };
+
+    const fmtMoney = (n) => {
+      if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+      if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+      return "$" + n.toFixed(2);
+    };
+
+    const fmtShortDate = (iso) => {
+      const [, m, d] = iso.split("-");
+      return `${Number(m)}/${Number(d)}`;
+    };
+
+    const tooltip = document.getElementById("tooltip");
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.opacity = "1";
+      const x = Math.min(window.innerWidth - 290, evt.clientX + 14);
+      const y = Math.max(12, evt.clientY - 24);
+      tooltip.style.left = x + "px";
+      tooltip.style.top = y + "px";
+    }
+    function hideTip() { tooltip.style.opacity = "0"; }
+
+    function renderKPIs() {
+      const complete = DAILY_DATA.filter(d => !d.partial);
+      const n = complete.length;
+      const avgReq = complete.reduce((s, d) => s + d.requests, 0) / n;
+      const avgThr = complete.reduce((s, d) => s + d.reqThrottled, 0) / n;
+
+      const avgDirectImp = complete.reduce((s, d) => s + d.directImp, 0) / n;
+      const avgDirectRev = complete.reduce((s, d) => s + d.directRev, 0) / n;
+      const avgProgImp = complete.reduce((s, d) => s + d.progImp, 0) / n;
+      const avgProgRev = complete.reduce((s, d) => s + d.progRev, 0) / n;
+      const avgProgIoRev = complete.reduce((s, d) => s + d.progIoRev, 0) / n;
+      const avgOmRev = complete.reduce((s, d) => s + d.omRev, 0) / n;
+      const avgTotalImp = avgDirectImp + avgProgImp;
+      const avgTotalRev = avgDirectRev + avgProgRev;
+
+      let impVal, impSub, revVal, revSub, fourthLabel, fourthVal, fourthSub;
+      if (state.scope === "total") {
+        impVal = fmtNum(avgTotalImp);
+        impSub = `${fmtNum(avgDirectImp)} Direct + ${fmtNum(avgProgImp)} Programmatic`;
+        revVal = fmtMoney(avgTotalRev);
+        revSub = `${fmtMoney(avgDirectRev)} Direct + ${fmtMoney(avgProgRev)} Programmatic`;
+        fourthLabel = "Revenue Mix (Direct / Prog)";
+        fourthVal = `${((avgDirectRev / avgTotalRev) * 100).toFixed(0)}% / ${((avgProgRev / avgTotalRev) * 100).toFixed(0)}%`;
+        fourthSub = `Blended eCPM $${((avgTotalRev / avgTotalImp) * 1000).toFixed(2)}`;
+      } else if (state.scope === "direct") {
+        impVal = fmtNum(avgDirectImp);
+        impSub = `${((avgDirectImp / avgTotalImp) * 100).toFixed(1)}% of total delivered impressions`;
+        revVal = fmtMoney(avgDirectRev);
+        revSub = `${((avgDirectRev / avgTotalRev) * 100).toFixed(1)}% of total delivery revenue`;
+        fourthLabel = "Direct Blended eCPM";
+        fourthVal = `$${((avgDirectRev / avgDirectImp) * 1000).toFixed(2)}`;
+        fourthSub = `13-day average (Dec 7–19)`;
+      } else {
+        impVal = fmtNum(avgProgImp);
+        impSub = `${((avgProgImp / avgTotalImp) * 100).toFixed(1)}% of total (PMP/PG + Open Market)`;
+        revVal = fmtMoney(avgProgRev);
+        revSub = `${fmtMoney(avgProgIoRev)} Prog IO + ${fmtMoney(avgOmRev)} Open Market`;
+        fourthLabel = "Programmatic Blended eCPM";
+        fourthVal = `$${((avgProgRev / avgProgImp) * 1000).toFixed(2)}`;
+        fourthSub = `13-day average (Dec 7–19)`;
+      }
+
+      const cards = [
+        {
+          color: "#7c5cff",
+          label: "Daily Avg Requests",
+          value: fmtNum(avgReq),
+          sub: `${fmtNum(avgThr)} after throttling (${((avgThr / avgReq) * 100).toFixed(0)}%)`
+        },
+        {
+          color: "#38bdf8",
+          label: state.scope === "total" ? "Daily Avg Total Impressions" : state.scope === "direct" ? "Daily Avg Direct Impressions" : "Daily Avg Programmatic Imp.",
+          value: impVal,
+          sub: impSub
+        },
+        {
+          color: "#19d27b",
+          label: state.scope === "total" ? "Daily Avg Total Revenue" : state.scope === "direct" ? "Daily Avg Direct Revenue" : "Daily Avg Programmatic Rev.",
+          value: revVal,
+          sub: revSub
+        },
+        {
+          color: "#ffb640",
+          label: fourthLabel,
+          value: fourthVal,
+          sub: fourthSub
+        }
+      ];
+
+      document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+        <div class="kpi-card">
+          <div class="kpi-accent-bar" style="background:${c.color}"></div>
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-value">${c.value}</div>
+          <div class="kpi-sub">${c.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderLineChart(svgId, rows, series, valueFormatter) {
+      const svg = document.getElementById(svgId);
+      const W = 640, H = 250, padL = 58, padR = 18, padT = 18, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const allVals = series.flatMap(s => rows.map(r => r[s.key]));
+      const maxVal = Math.max(...allVals, 1) * 1.12;
+      const xStep = rows.length > 1 ? plotW / (rows.length - 1) : 0;
+
+      const yGrid = [0, 0.25, 0.5, 0.75, 1].map(t => {
+        const y = padT + plotH * (1 - t);
+        const val = maxVal * t;
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#2d3254" stroke-dasharray="3 4" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#8f98b8" font-size="11">${valueFormatter(val)}</text>
+        `;
+      }).join("");
+
+      const xLabels = rows.map((r, i) => {
+        const x = padL + i * xStep;
+        const show = rows.length <= 10 || i % 2 === 0 || i === rows.length - 1;
+        return show
+          ? `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="${r.partial ? '#ffb640' : '#8f98b8'}" font-size="11">${fmtShortDate(r.date)}${r.partial ? '*' : ''}</text>`
+          : "";
+      }).join("");
+
+      const paths = series.map(s => {
+        const pts = rows.map((r, i) => {
+          const x = padL + i * xStep;
+          const y = padT + plotH * (1 - r[s.key] / maxVal);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(" ");
+        return `<polyline fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}" />`;
+      }).join("");
+
+      const dots = series.map(s =>
+        rows.map((r, i) => {
+          const x = padL + i * xStep;
+          const y = padT + plotH * (1 - r[s.key] / maxVal);
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${s.color}" stroke="#15172d" stroke-width="1.5"
+            data-idx="${i}" class="chart-pt" style="cursor:pointer" />`;
+        }).join("")
+      ).join("");
+
+      svg.innerHTML = yGrid + xLabels + paths + dots;
+
+      svg.querySelectorAll(".chart-pt").forEach(el => {
+        el.addEventListener("mousemove", (evt) => {
+          const r = rows[Number(el.dataset.idx)];
+          const lines = series.map(s =>
+            `<div><span style="color:${s.color};font-weight:700">${s.label}:</span> ${valueFormatter(r[s.key])}</div>`
+          ).join("");
+          showTip(evt, `<div style="font-weight:700;margin-bottom:4px">${r.date}${r.partial ? ' (Partial)' : ''}</div>${lines}`);
+        });
+        el.addEventListener("mouseleave", hideTip);
+      });
+    }
+
+    function renderCharts() {
+      const rows = state.includePartial ? DAILY_DATA : DAILY_DATA.filter(d => !d.partial);
+
+      let revSeries = [];
+      const revDesc = document.getElementById("revDesc");
+      if (state.scope === "total") {
+        revDesc.textContent = "Total delivery revenue with Direct and Programmatic (PMP/PG + Open Market) breakdown";
+        revSeries = [
+          { key: "totalRev", label: "Total Revenue", color: "#19d27b" },
+          { key: "directRev", label: "Direct", color: "#38bdf8" },
+          { key: "progRev", label: "Programmatic", color: "#ffb640" }
+        ];
+      } else if (state.scope === "direct") {
+        revDesc.textContent = "Direct (non-programmatic IO) daily billable revenue";
+        revSeries = [{ key: "directRev", label: "Direct Revenue", color: "#38bdf8" }];
+      } else {
+        revDesc.textContent = "Programmatic daily revenue: Programmatic IO (PMP/PG) + Open Market";
+        revSeries = [
+          { key: "progRev", label: "Total Programmatic", color: "#ffb640" },
+          { key: "progIoRev", label: "Programmatic IO", color: "#7c5cff" },
+          { key: "omRev", label: "Open Market", color: "#f472b6" }
+        ];
+      }
+      document.getElementById("revLegend").innerHTML = revSeries
+        .map(s => `<span class="legend-item"><span class="dot" style="background:${s.color}"></span>${s.label}</span>`)
+        .join("");
+      renderLineChart("revChart", rows, revSeries, fmtMoney);
+
+      let volSeries = [];
+      if (state.volMode === "requests") {
+        volSeries = [
+          { key: "requests", label: "Total Requests", color: "#7c5cff" },
+          { key: "reqThrottled", label: "After Throttling", color: "#38bdf8" }
+        ];
+      } else if (state.scope === "total") {
+        volSeries = [
+          { key: "totalImp", label: "Total Impressions", color: "#19d27b" },
+          { key: "directImp", label: "Direct", color: "#38bdf8" },
+          { key: "progImp", label: "Programmatic", color: "#ffb640" }
+        ];
+      } else if (state.scope === "direct") {
+        volSeries = [{ key: "directImp", label: "Direct Impressions", color: "#38bdf8" }];
+      } else {
+        volSeries = [
+          { key: "progImp", label: "Total Programmatic", color: "#ffb640" },
+          { key: "progIoImp", label: "Programmatic IO", color: "#7c5cff" },
+          { key: "omImp", label: "Open Market", color: "#f472b6" }
+        ];
+      }
+      renderLineChart("volChart", rows, volSeries, fmtNum);
+    }
+
+    function renderEnvironment() {
+      const totReq = ENV_DATA.reduce((s, d) => s + d.requests, 0);
+      const totImp = ENV_DATA.reduce((s, d) => s + d.impressions, 0);
+      const totRev = ENV_DATA.reduce((s, d) => s + d.billable, 0);
+
+      document.getElementById("envLegend").innerHTML = ENV_DATA
+        .map(d => `<span class="legend-item"><span class="dot" style="background:${d.color}"></span>${d.name}</span>`)
+        .join("");
+
+      const metrics = [
+        { label: "Share of Requests", key: "requests", total: totReq, fmt: fmtNum },
+        { label: "Share of Impressions", key: "impressions", total: totImp, fmt: fmtNum },
+        { label: "Share of Billable Revenue", key: "billable", total: totRev, fmt: fmtMoney }
+      ];
+
+      document.getElementById("envShareBars").innerHTML = metrics.map(m => `
+        <div>
+          <div class="share-row-label">
+            <span>${m.label}</span>
+            <span style="color:var(--muted)">Total: ${m.fmt(m.total)}</span>
+          </div>
+          <div class="stacked-bar">
+            ${ENV_DATA.map(d => {
+              const pct = (d[m.key] / m.total) * 100;
+              return `<div class="stacked-seg" style="width:${pct.toFixed(2)}%;background:${d.color}"
+                title="${d.name}: ${pct.toFixed(1)}% (${m.fmt(d[m.key])})"></div>`;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("envTableBody").innerHTML = ENV_DATA.map(d => {
+        const revShare = (d.billable / totRev) * 100;
+        const ecpm = (d.billable / d.impressions) * 1000;
+        return `
+          <tr>
+            <td><span class="dot" style="background:${d.color};margin-right:8px"></span>${d.name}</td>
+            <td class="num">${fmtNum(d.requests)}</td>
+            <td class="num">${fmtNum(d.impressions)}</td>
+            <td class="num">${fmtMoney(d.billable)}</td>
+            <td class="num">
+              <div class="mini-bar-wrap">
+                <span>${revShare.toFixed(1)}%</span>
+                <div class="mini-bar"><div class="mini-bar-fill" style="width:${revShare.toFixed(1)}%;background:${d.color}"></div></div>
+              </div>
+            </td>
+            <td class="num">$${ecpm.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderProducts() {
+      const totRev = CHANNEL_DATA.reduce((s, d) => s + d.billable, 0);
+      document.getElementById("channelTableBody").innerHTML = CHANNEL_DATA.map(d => {
+        const share = (d.billable / totRev) * 100;
+        const ecpm = (d.billable / d.impressions) * 1000;
+        return `
+          <tr>
+            <td><span class="dot" style="background:${d.color};margin-right:8px"></span>${d.name}</td>
+            <td class="num">${fmtNum(d.impressions)}</td>
+            <td class="num">${fmtMoney(d.billable)}</td>
+            <td class="num">${share.toFixed(1)}%</td>
+            <td class="num">$${ecpm.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("productTableBody").innerHTML = PRODUCT_DETAIL_DATA.map(d => {
+        const ecpm = (d.billable / d.impressions) * 1000;
+        return `
+          <tr>
+            <td>${d.name}</td>
+            <td style="color:var(--muted)">${d.channel}</td>
+            <td class="num">${fmtNum(d.impressions)}</td>
+            <td class="num">${fmtMoney(d.billable)}</td>
+            <td class="num">$${ecpm.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const grid = document.getElementById("productGrid");
+      const ch = document.getElementById("channelView");
+      const dt = document.getElementById("detailProductView");
+      if (state.productView === "both") {
+        grid.style.gridTemplateColumns = "";
+        ch.classList.remove("hidden");
+        dt.classList.remove("hidden");
+      } else if (state.productView === "channels") {
+        grid.style.gridTemplateColumns = "1fr";
+        ch.classList.remove("hidden");
+        dt.classList.add("hidden");
+      } else {
+        grid.style.gridTemplateColumns = "1fr";
+        ch.classList.add("hidden");
+        dt.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("scopeToggle").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      state.scope = btn.dataset.scope;
+      document.querySelectorAll("#scopeToggle button").forEach(b => b.classList.toggle("active", b === btn));
+      renderKPIs();
+      renderCharts();
+    });
+
+    document.getElementById("volToggle").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      state.volMode = btn.dataset.vol;
+      document.querySelectorAll("#volToggle button").forEach(b => b.classList.toggle("active", b === btn));
+      renderCharts();
+    });
+
+    document.getElementById("productToggle").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      state.productView = btn.dataset.view;
+      document.querySelectorAll("#productToggle button").forEach(b => b.classList.toggle("active", b === btn));
+      renderProducts();
+    });
+
+    document.getElementById("includePartial").addEventListener("change", (e) => {
+      state.includePartial = e.target.checked;
+      renderCharts();
+    });
+
+    renderKPIs();
+    renderCharts();
+    renderEnvironment();
+    renderProducts();
+  </script>
+</body>
+</html>
