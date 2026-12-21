@@ -81,7 +81,7 @@
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+      transition: background 140ms ease, border-color 140ms ease;
     }
 
     .pill-link:hover, .toggle-btn:hover {
@@ -102,7 +102,7 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 8px;
       font-size: 12.5px;
     }
@@ -164,9 +164,17 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 22px;
+    }
+
+    @media (max-width: 1020px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
     }
 
     .kpi-card {
@@ -181,7 +189,7 @@
     }
 
     .kpi-label {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
       text-transform: uppercase;
@@ -425,11 +433,11 @@
 
     <section class="controls-bar" aria-label="Dashboard controls">
       <div class="control-item">
-        <span>Revenue &amp; Impressions Scope:</span>
+        <span>Delivery Scope:</span>
         <div class="toggle-group" id="scopeToggle">
-          <button class="toggle-btn active" data-scope="all">All (Direct + Total)</button>
-          <button class="toggle-btn" data-scope="direct">Direct / IO Billable</button>
-          <button class="toggle-btn" data-scope="total">Total (incl. Open Market)</button>
+          <button class="toggle-btn active" data-scope="total">Total (Direct + Programmatic)</button>
+          <button class="toggle-btn" data-scope="direct">Direct</button>
+          <button class="toggle-btn" data-scope="programmatic">Programmatic</button>
         </div>
       </div>
       <div class="control-item">
@@ -447,7 +455,7 @@
         <div class="panel-header">
           <div>
             <h2 class="panel-title">Daily Revenue (USD)</h2>
-            <p class="panel-desc">Comparing Total Gross/Net Revenue vs. Direct/IO Billable Revenue</p>
+            <p class="panel-desc" id="revDesc">Total delivery revenue split by Direct vs. Programmatic (PMP/PG + Open Market)</p>
           </div>
           <div class="legend" id="revLegend"></div>
         </div>
@@ -460,12 +468,11 @@
         <div class="panel-header">
           <div>
             <h2 class="panel-title">Daily Delivery Volume</h2>
-            <p class="panel-desc">Switch between Requests Processed, Direct Impressions, and Total Paid Impressions</p>
+            <p class="panel-desc">Switch between Impressions (by selected scope) and Requests Processed</p>
           </div>
           <div class="toggle-group" id="volToggle">
-            <button class="toggle-btn active" data-vol="requests">Requests</button>
-            <button class="toggle-btn" data-vol="direct_imp">Direct Imp.</button>
-            <button class="toggle-btn" data-vol="paid_imp">Total Paid Imp.</button>
+            <button class="toggle-btn active" data-vol="impressions">Impressions</button>
+            <button class="toggle-btn" data-vol="requests">Requests</button>
           </div>
         </div>
         <div class="chart-wrap">
@@ -478,7 +485,7 @@
       <div class="panel-header">
         <div>
           <h2 class="panel-title">Device &amp; Environment Breakdown (14-Day Window)</h2>
-          <p class="panel-desc">How ad requests, delivered impressions, and direct billable revenue split across Web, CTV, In-App, and Tablet</p>
+          <p class="panel-desc">How ad requests, delivered IO impressions, and billable revenue split across Web, CTV, In-App, and Tablet</p>
         </div>
         <div class="legend" id="envLegend"></div>
       </div>
@@ -492,7 +499,7 @@
               <th>Environment / Device</th>
               <th class="num">Requests</th>
               <th class="num">Impressions</th>
-              <th class="num">Est. Billable (USD)</th>
+              <th class="num">Billable Revenue (USD)</th>
               <th class="num">Revenue Share</th>
               <th class="num">Blended eCPM</th>
             </tr>
@@ -506,7 +513,7 @@
       <div class="panel-header">
         <div>
           <h2 class="panel-title">Product &amp; Channel Breakdown (14-Day Window)</h2>
-          <p class="panel-desc">Delivered impressions and direct billable revenue by high-level channel and detailed product type</p>
+          <p class="panel-desc">Delivered IO impressions and billable revenue by high-level channel and detailed product type</p>
         </div>
         <div class="toggle-group" id="productToggle">
           <button class="toggle-btn active" data-view="both">Both Views</button>
@@ -524,7 +531,7 @@
                 <tr>
                   <th>Channel</th>
                   <th class="num">Impressions</th>
-                  <th class="num">Est. Billable (USD)</th>
+                  <th class="num">Billable Revenue (USD)</th>
                   <th class="num">Rev Share</th>
                   <th class="num">eCPM</th>
                 </tr>
@@ -543,7 +550,7 @@
                   <th>Product Type</th>
                   <th>Channel</th>
                   <th class="num">Impressions</th>
-                  <th class="num">Est. Billable (USD)</th>
+                  <th class="num">Billable Revenue (USD)</th>
                   <th class="num">eCPM</th>
                 </tr>
               </thead>
@@ -559,7 +566,7 @@
     </section>
 
     <footer class="footer">
-      <span>Source: ClickHouse Production Replica (<code>ut-prod-aws-us-east-1-ro</code>) &mdash; <code>agg_publisher_performance_daily</code> &amp; <code>agg_supply_demand_financials_daily</code></span>
+      <span>Source: ClickHouse Production Replica (<code>ut-prod-aws-us-east-1-ro</code>) &mdash; <code>agg_io_line_item_delivery_daily</code>, <code>fact_open_market_delivery_daily</code>, &amp; <code>agg_publisher_performance_daily</code></span>
       <span>Snapshot pulled Dec 21, 2026 &bull; All currency values in USD</span>
     </footer>
   </div>
@@ -567,36 +574,45 @@
   <div class="tooltip" id="tooltip"></div>
 
   <script>
+    // Direct = agg_io_line_item_delivery_daily (io_line_item_is_programmatic = false)
+    // Programmatic = Programmatic IO (io_line_item_is_programmatic = true) + Open Market (fact_open_market_delivery_daily)
+    // Total = Direct + Programmatic
     const DAILY_DATA = [
-      { date: "2026-12-07", partial: false, requests: 12396312324, reqThrottled: 8103396875, impressions: 42757082, clicks: 213240, billable: 494137.08, cost: 256770.37, paidImp: 732112968, grossRev: 1865686.48, netRev: 2332319.90 },
-      { date: "2026-12-08", partial: false, requests: 11809833156, reqThrottled: 7736290155, impressions: 39890462, clicks: 199071, billable: 467853.36, cost: 236909.79, paidImp: 784854986, grossRev: 1977472.44, netRev: 2288324.65 },
-      { date: "2026-12-09", partial: false, requests: 12042513680, reqThrottled: 7924181428, impressions: 41058918, clicks: 220730, billable: 475259.42, cost: 232244.67, paidImp: 665655076, grossRev: 1710229.70, netRev: 1887294.90 },
-      { date: "2026-12-10", partial: false, requests: 12147494982, reqThrottled: 7998930607, impressions: 41500394, clicks: 227703, billable: 491057.75, cost: 248520.14, paidImp: 507595295, grossRev: 1322060.09, netRev: 1022253.50 },
-      { date: "2026-12-11", partial: false, requests: 12011494001, reqThrottled: 7940360815, impressions: 41199508, clicks: 229163, billable: 502999.97, cost: 268908.63, paidImp: 466349983, grossRev: 1189133.46, netRev: 932194.81 },
-      { date: "2026-12-12", partial: false, requests: 12129416134, reqThrottled: 7820555842, impressions: 40345313, clicks: 203780, billable: 513142.84, cost: 288463.56, paidImp: 584722443, grossRev: 1755825.77, netRev: 1935830.69 },
-      { date: "2026-12-13", partial: false, requests: 12294666366, reqThrottled: 7865384837, impressions: 40126520, clicks: 211730, billable: 511453.91, cost: 283127.97, paidImp: 567236779, grossRev: 1768368.83, netRev: 1877251.80 },
-      { date: "2026-12-14", partial: false, requests: 12664991920, reqThrottled: 8265921052, impressions: 41150812, clicks: 194705, billable: 526338.80, cost: 264915.24, paidImp: 654088522, grossRev: 2095909.53, netRev: 2207567.85 },
-      { date: "2026-12-15", partial: false, requests: 12738152138, reqThrottled: 8534492374, impressions: 45911440, clicks: 191472, billable: 584282.87, cost: 292816.29, paidImp: 773475403, grossRev: 2499358.81, netRev: 2599949.46 },
-      { date: "2026-12-16", partial: false, requests: 13133841739, reqThrottled: 9106860715, impressions: 37281031, clicks: 184972, billable: 395566.13, cost: 194663.87, paidImp: 772528755, grossRev: 2140414.48, netRev: 2295363.68 },
-      { date: "2026-12-17", partial: false, requests: 14938426220, reqThrottled: 10633604835, impressions: 37651028, clicks: 200610, billable: 398320.11, cost: 197145.52, paidImp: 773023099, grossRev: 2126861.69, netRev: 2313173.49 },
-      { date: "2026-12-18", partial: false, requests: 14819944664, reqThrottled: 10566062870, impressions: 36786387, clicks: 206250, billable: 388281.32, cost: 192318.38, paidImp: 767166903, grossRev: 2119673.50, netRev: 2350241.45 },
-      { date: "2026-12-19", partial: false, requests: 14010448326, reqThrottled: 10371559197, impressions: 36662388, clicks: 218872, billable: 387744.15, cost: 195421.73, paidImp: 586649120, grossRev: 1624618.85, netRev: 1752845.60 },
-      { date: "2026-12-20", partial: true,  requests: 4736399801,  reqThrottled: 3576116663,  impressions: 8220679,  clicks: 47309,  billable: 89168.30,  cost: 43274.42,  paidImp: 0,         grossRev: 0,          netRev: 0 }
-    ];
+      { date: "2026-12-07", partial: false, requests: 12396312324, reqThrottled: 8103396875, directImp: 23800118, directRev: 312380.84, progIoImp: 19375038, progIoRev: 187045.82, omImp: 19377368, omRev: 42967.09 },
+      { date: "2026-12-08", partial: false, requests: 11809833156, reqThrottled: 7736290155, directImp: 23672423, directRev: 310190.68, progIoImp: 16797195, progIoRev: 164689.24, omImp: 20780382, omRev: 41645.87 },
+      { date: "2026-12-09", partial: false, requests: 12042513680, reqThrottled: 7924181428, directImp: 24496536, directRev: 318147.93, progIoImp: 17063915, progIoRev: 163392.88, omImp: 19008759, omRev: 37381.94 },
+      { date: "2026-12-10", partial: false, requests: 12147494982, reqThrottled: 7998930607, directImp: 25200590, directRev: 334773.95, progIoImp: 16875405, progIoRev: 163903.69, omImp: 22122977, omRev: 47384.78 },
+      { date: "2026-12-11", partial: false, requests: 12011494001, reqThrottled: 7940360815, directImp: 26844096, directRev: 370314.99, progIoImp: 15360083, progIoRev: 144689.76, omImp: 19663199, omRev: 41252.26 },
+      { date: "2026-12-12", partial: false, requests: 12129416134, reqThrottled: 7820555842, directImp: 27582912, directRev: 398141.97, progIoImp: 13574089, progIoRev: 125099.58, omImp: 15586831, omRev: 35581.29 },
+      { date: "2026-12-13", partial: false, requests: 12294666366, reqThrottled: 7865384837, directImp: 27514447, directRev: 394816.11, progIoImp: 13184737, progIoRev: 123527.98, omImp: 15477539, omRev: 36270.80 },
+      { date: "2026-12-14", partial: false, requests: 12664991920, reqThrottled: 8265921052, directImp: 24847830, directRev: 342815.98, progIoImp: 16919289, progIoRev: 191582.67, omImp: 17189034, omRev: 37746.89 },
+      { date: "2026-12-15", partial: false, requests: 12738152138, reqThrottled: 8534492374, directImp: 26001217, directRev: 365133.22, progIoImp: 20422166, progIoRev: 225499.48, omImp: 20132880, omRev: 44889.82 },
+      { date: "2026-12-16", partial: false, requests: 13133841739, reqThrottled: 9106860715, directImp: 22302545, directRev: 300462.03, progIoImp: 15617303, progIoRev: 104103.75, omImp: 20654005, omRev: 51767.58 },
+      { date: "2026-12-17", partial: false, requests: 14938426220, reqThrottled: 10633604835, directImp: 22025918, directRev: 293532.64, progIoImp: 16367598, progIoRev: 115480.40, omImp: 20288964, omRev: 44956.76 },
+      { date: "2026-12-18", partial: false, requests: 14819944664, reqThrottled: 10566062870, directImp: 21475901, directRev: 279317.05, progIoImp: 16147328, progIoRev: 121174.80, omImp: 20407506, omRev: 45996.95 },
+      { date: "2026-12-19", partial: false, requests: 14010448326, reqThrottled: 10371559197, directImp: 21586051, directRev: 283937.09, progIoImp: 15958012, progIoRev: 117049.73, omImp: 17321082, omRev: 37674.34 },
+      { date: "2026-12-20", partial: true,  requests: 4736399801,  reqThrottled: 3576116663,  directImp: 3701590,  directRev: 49655.76,  progIoImp: 2560300,  progIoRev: 19091.89,  omImp: 0,        omRev: 0 }
+    ].map(d => ({
+      ...d,
+      progImp: d.progIoImp + d.omImp,
+      progRev: +(d.progIoRev + d.omRev).toFixed(2),
+      totalImp: d.directImp + d.progIoImp + d.omImp,
+      totalRev: +(d.directRev + d.progIoRev + d.omRev).toFixed(2)
+    }));
 
     const ENV_DATA = [
-      { name: "Mobile Web (Phone)",   color: "#7c5cff", requests: 62993464386, impressions: 256098613, billable: 2218012.86, cost: 1033472.16 },
-      { name: "CTV (In-App + Web)",   color: "#19d27b", requests: 33294235698, impressions: 89597301,  billable: 2155849.26, cost: 1341280.55 },
-      { name: "Desktop Web (PC)",     color: "#38bdf8", requests: 46094190243, impressions: 122156926, billable: 913495.68,  cost: 344004.69  },
-      { name: "Mobile In-App (Phone)",color: "#ffb640", requests: 22181451181, impressions: 43105060,  billable: 701454.29,  cost: 363877.14  },
-      { name: "Tablet & Other",       color: "#f472b6", requests: 7310593943,  impressions: 19584062,  billable: 236793.91,  cost: 112866.08  }
+      { name: "Mobile Web (Phone)",    color: "#7c5cff", requests: 62993464386, impressions: 256098613, billable: 2218012.86 },
+      { name: "CTV (In-App + Web)",    color: "#19d27b", requests: 33294235698, impressions: 89597301,  billable: 2155849.26 },
+      { name: "Desktop Web (PC)",      color: "#38bdf8", requests: 46094190243, impressions: 122156926, billable: 913495.68  },
+      { name: "Mobile In-App (Phone)", color: "#ffb640", requests: 22181451181, impressions: 43105060,  billable: 701454.29  },
+      { name: "Tablet & Other",        color: "#f472b6", requests: 7310593943,  impressions: 19584062,  billable: 236793.91  }
     ];
 
     const CHANNEL_DATA = [
-      { name: "Display", color: "#7c5cff", impressions: 367015086, billable: 3295765.35, cost: 1498549.39 },
-      { name: "CTV",     color: "#19d27b", impressions: 90004781,  billable: 2167148.18, cost: 1348704.50 },
-      { name: "Video",   color: "#38bdf8", impressions: 70868184,  billable: 712715.98,  cost: 321281.08  },
-      { name: "Audio",   color: "#ffb640", impressions: 2653911,   billable: 49976.49,   cost: 26965.66   }
+      { name: "Display", color: "#7c5cff", impressions: 367015086, billable: 3295765.35 },
+      { name: "CTV",     color: "#19d27b", impressions: 90004781,  billable: 2167148.18 },
+      { name: "Video",   color: "#38bdf8", impressions: 70868184,  billable: 712715.98  },
+      { name: "Audio",   color: "#ffb640", impressions: 2653911,   billable: 49976.49   }
     ];
 
     const PRODUCT_DETAIL_DATA = [
@@ -611,7 +627,7 @@
       { name: "High Impact (Video)",  channel: "Video",   impressions: 217162,    billable: 3420.30    }
     ];
 
-    let state = { scope: "all", volMode: "requests", productView: "both", includePartial: false };
+    let state = { scope: "total", volMode: "impressions", productView: "both", includePartial: false };
 
     const fmtNum = (n) => {
       if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
@@ -647,63 +663,78 @@
       const n = complete.length;
       const avgReq = complete.reduce((s, d) => s + d.requests, 0) / n;
       const avgThr = complete.reduce((s, d) => s + d.reqThrottled, 0) / n;
-      const avgImp = complete.reduce((s, d) => s + d.impressions, 0) / n;
-      const avgBill = complete.reduce((s, d) => s + d.billable, 0) / n;
-      const avgCost = complete.reduce((s, d) => s + d.cost, 0) / n;
-      const avgPaidImp = complete.reduce((s, d) => s + d.paidImp, 0) / n;
-      const avgGross = complete.reduce((s, d) => s + d.grossRev, 0) / n;
-      const avgNet = complete.reduce((s, d) => s + d.netRev, 0) / n;
-      const margin = ((avgBill - avgCost) / avgBill) * 100;
-      const ecpm = (avgBill / avgImp) * 1000;
+
+      const avgDirectImp = complete.reduce((s, d) => s + d.directImp, 0) / n;
+      const avgDirectRev = complete.reduce((s, d) => s + d.directRev, 0) / n;
+      const avgProgImp = complete.reduce((s, d) => s + d.progImp, 0) / n;
+      const avgProgRev = complete.reduce((s, d) => s + d.progRev, 0) / n;
+      const avgProgIoRev = complete.reduce((s, d) => s + d.progIoRev, 0) / n;
+      const avgOmRev = complete.reduce((s, d) => s + d.omRev, 0) / n;
+      const avgTotalImp = avgDirectImp + avgProgImp;
+      const avgTotalRev = avgDirectRev + avgProgRev;
+
+      let impVal, impSub, revVal, revSub, fourthLabel, fourthVal, fourthSub;
+      if (state.scope === "total") {
+        impVal = fmtNum(avgTotalImp);
+        impSub = `${fmtNum(avgDirectImp)} Direct + ${fmtNum(avgProgImp)} Programmatic`;
+        revVal = fmtMoney(avgTotalRev);
+        revSub = `${fmtMoney(avgDirectRev)} Direct + ${fmtMoney(avgProgRev)} Programmatic`;
+        fourthLabel = "Revenue Mix (Direct / Prog)";
+        fourthVal = `${((avgDirectRev / avgTotalRev) * 100).toFixed(0)}% / ${((avgProgRev / avgTotalRev) * 100).toFixed(0)}%`;
+        fourthSub = `Blended eCPM $${((avgTotalRev / avgTotalImp) * 1000).toFixed(2)}`;
+      } else if (state.scope === "direct") {
+        impVal = fmtNum(avgDirectImp);
+        impSub = `${((avgDirectImp / avgTotalImp) * 100).toFixed(1)}% of total delivered impressions`;
+        revVal = fmtMoney(avgDirectRev);
+        revSub = `${((avgDirectRev / avgTotalRev) * 100).toFixed(1)}% of total delivery revenue`;
+        fourthLabel = "Direct Blended eCPM";
+        fourthVal = `$${((avgDirectRev / avgDirectImp) * 1000).toFixed(2)}`;
+        fourthSub = `13-day average (Dec 7–19)`;
+      } else {
+        impVal = fmtNum(avgProgImp);
+        impSub = `${((avgProgImp / avgTotalImp) * 100).toFixed(1)}% of total (PMP/PG + Open Market)`;
+        revVal = fmtMoney(avgProgRev);
+        revSub = `${fmtMoney(avgProgIoRev)} Prog IO + ${fmtMoney(avgOmRev)} Open Market`;
+        fourthLabel = "Programmatic Blended eCPM";
+        fourthVal = `$${((avgProgRev / avgProgImp) * 1000).toFixed(2)}`;
+        fourthSub = `13-day average (Dec 7–19)`;
+      }
 
       const cards = [
         {
-          show: true,
           color: "#7c5cff",
           label: "Daily Avg Requests",
           value: fmtNum(avgReq),
           sub: `${fmtNum(avgThr)} after throttling (${((avgThr / avgReq) * 100).toFixed(0)}%)`
         },
         {
-          show: state.scope !== "total",
           color: "#38bdf8",
-          label: "Daily Avg Direct Impressions",
-          value: fmtNum(avgImp),
-          sub: `Direct / IO publisher delivery (13-day avg)`
+          label: state.scope === "total" ? "Daily Avg Total Impressions" : state.scope === "direct" ? "Daily Avg Direct Impressions" : "Daily Avg Programmatic Imp.",
+          value: impVal,
+          sub: impSub
         },
         {
-          show: state.scope !== "direct",
-          color: "#ffb640",
-          label: "Daily Avg Total Paid Imp.",
-          value: fmtNum(avgPaidImp),
-          sub: `Includes Open Market programmatic`
-        },
-        {
-          show: state.scope !== "total",
           color: "#19d27b",
-          label: "Daily Avg Direct Billable",
-          value: fmtMoney(avgBill),
-          sub: `Margin ${margin.toFixed(1)}% · Blended eCPM $${ecpm.toFixed(2)}`
+          label: state.scope === "total" ? "Daily Avg Total Revenue" : state.scope === "direct" ? "Daily Avg Direct Revenue" : "Daily Avg Programmatic Rev.",
+          value: revVal,
+          sub: revSub
         },
         {
-          show: state.scope !== "direct",
-          color: "#f472b6",
-          label: "Daily Avg Total Revenue",
-          value: fmtMoney(avgGross),
-          sub: `Gross · Net avg ${fmtMoney(avgNet)} / day`
+          color: "#ffb640",
+          label: fourthLabel,
+          value: fourthVal,
+          sub: fourthSub
         }
       ];
 
-      document.getElementById("kpiGrid").innerHTML = cards
-        .filter(c => c.show)
-        .map(c => `
-          <div class="kpi-card">
-            <div class="kpi-accent-bar" style="background:${c.color}"></div>
-            <div class="kpi-label">${c.label}</div>
-            <div class="kpi-value">${c.value}</div>
-            <div class="kpi-sub">${c.sub}</div>
-          </div>
-        `).join("");
+      document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+        <div class="kpi-card">
+          <div class="kpi-accent-bar" style="background:${c.color}"></div>
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-value">${c.value}</div>
+          <div class="kpi-sub">${c.sub}</div>
+        </div>
+      `).join("");
     }
 
     function renderLineChart(svgId, rows, series, valueFormatter) {
@@ -768,13 +799,25 @@
     function renderCharts() {
       const rows = state.includePartial ? DAILY_DATA : DAILY_DATA.filter(d => !d.partial);
 
-      const revSeries = [];
-      if (state.scope !== "direct") {
-        revSeries.push({ key: "netRev", label: "Total Net Revenue", color: "#f472b6" });
-        revSeries.push({ key: "grossRev", label: "Total Gross Revenue", color: "#ffb640" });
-      }
-      if (state.scope !== "total") {
-        revSeries.push({ key: "billable", label: "Direct Billable", color: "#19d27b" });
+      let revSeries = [];
+      const revDesc = document.getElementById("revDesc");
+      if (state.scope === "total") {
+        revDesc.textContent = "Total delivery revenue with Direct and Programmatic (PMP/PG + Open Market) breakdown";
+        revSeries = [
+          { key: "totalRev", label: "Total Revenue", color: "#19d27b" },
+          { key: "directRev", label: "Direct", color: "#38bdf8" },
+          { key: "progRev", label: "Programmatic", color: "#ffb640" }
+        ];
+      } else if (state.scope === "direct") {
+        revDesc.textContent = "Direct (non-programmatic IO) daily billable revenue";
+        revSeries = [{ key: "directRev", label: "Direct Revenue", color: "#38bdf8" }];
+      } else {
+        revDesc.textContent = "Programmatic daily revenue: Programmatic IO (PMP/PG) + Open Market";
+        revSeries = [
+          { key: "progRev", label: "Total Programmatic", color: "#ffb640" },
+          { key: "progIoRev", label: "Programmatic IO", color: "#7c5cff" },
+          { key: "omRev", label: "Open Market", color: "#f472b6" }
+        ];
       }
       document.getElementById("revLegend").innerHTML = revSeries
         .map(s => `<span class="legend-item"><span class="dot" style="background:${s.color}"></span>${s.label}</span>`)
@@ -787,10 +830,20 @@
           { key: "requests", label: "Total Requests", color: "#7c5cff" },
           { key: "reqThrottled", label: "After Throttling", color: "#38bdf8" }
         ];
-      } else if (state.volMode === "direct_imp") {
-        volSeries = [{ key: "impressions", label: "Direct Impressions", color: "#19d27b" }];
+      } else if (state.scope === "total") {
+        volSeries = [
+          { key: "totalImp", label: "Total Impressions", color: "#19d27b" },
+          { key: "directImp", label: "Direct", color: "#38bdf8" },
+          { key: "progImp", label: "Programmatic", color: "#ffb640" }
+        ];
+      } else if (state.scope === "direct") {
+        volSeries = [{ key: "directImp", label: "Direct Impressions", color: "#38bdf8" }];
       } else {
-        volSeries = [{ key: "paidImp", label: "Total Paid Impressions", color: "#ffb640" }];
+        volSeries = [
+          { key: "progImp", label: "Total Programmatic", color: "#ffb640" },
+          { key: "progIoImp", label: "Programmatic IO", color: "#7c5cff" },
+          { key: "omImp", label: "Open Market", color: "#f472b6" }
+        ];
       }
       renderLineChart("volChart", rows, volSeries, fmtNum);
     }
@@ -807,7 +860,7 @@
       const metrics = [
         { label: "Share of Requests", key: "requests", total: totReq, fmt: fmtNum },
         { label: "Share of Impressions", key: "impressions", total: totImp, fmt: fmtNum },
-        { label: "Share of Direct Revenue", key: "billable", total: totRev, fmt: fmtMoney }
+        { label: "Share of Billable Revenue", key: "billable", total: totRev, fmt: fmtMoney }
       ];
 
       document.getElementById("envShareBars").innerHTML = metrics.map(m => `
